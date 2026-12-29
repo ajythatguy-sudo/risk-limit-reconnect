@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daily loss limit · Reconnect demo</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #f3f6f5; color: #173344; font: 1rem/1.5 system-ui, sans-serif }
+    main { max-width: 42rem; margin: 7vh auto; padding: 1.2rem }
+    h1 { font-size: clamp(2rem,6vw,3rem); letter-spacing: -.04em; line-height: 1.1; margin: .6rem 0 }
+    h2 { margin: 2rem 0 .5rem; font-size: 1.15rem }
+    small { font-weight: 700; color: #006451; letter-spacing: .09em }
+    .limits { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin: 1.5rem 0 1rem }
+    .limits div { padding: 1rem; background: white; border-top: 3px solid #006451 }
+    .limits div + div { border-color: #99abb4 }
+    output { display: block; font-size: clamp(1.35rem,5vw,2rem); font-weight: 650; font-variant-numeric: tabular-nums }
+    button { cursor: pointer; font: inherit; font-weight: 600; min-height: 2.8rem; color: #173344; border: 1px solid #607c88; border-radius: .35rem; padding: .5rem 1rem; margin: .25rem .25rem .25rem 0; background: white }
+    #apply { color: white; background: #006451; border-color: #006451 }
+    #apply:disabled { background: #dce4e7; border-color: #dce4e7; color: #465762; cursor: not-allowed }
+    button:focus-visible { outline: 3px solid #135aca; outline-offset: 3px }
+    #status { font-weight: 600 }
+    #hint { margin-top: .25rem }
+    hr { margin-top: 1.7rem; border: none; border-top: 1px solid #c0cfd2 }
+  </style>
+</head>
+<body>
+<main>
+  <small>TEST FIXTURE / SYNTHETIC DATA</small>
+  <h1>Daily loss limit</h1>
+  <p>A new limit has been saved while a position is open. Drop the connection and see which limit comes back.</p>
+  <section aria-label="Limit comparison" aria-live="polite">
+    <div class="limits">
+      <div><label for="active">Active limit</label><output id="active"></output></div>
+      <div><label for="saved">Saved limit</label><output id="saved"></output></div>
+    </div>
+    <p id="status"></p>
+    <button type="button" id="apply" aria-describedby="hint" disabled>Apply saved limit</button>
+    <p id="hint"></p>
+  </section>
+  <hr>
+  <h2>Simulator controls</h2>
+  <button type="button" id="network">Disconnect</button>
+  <button type="button" id="position">Simulate close</button>
+  <button type="button" id="reset">Reset demo</button>
+  <p>The simulator can change position state while the display is offline. All data stays in this tab. No broker or account is connected.</p>
+</main>
+<script>
+  const byId = id => document.getElementById(id);
+  const money = dollars => '$' + dollars.toLocaleString('en-US');
+  const savedLimit = 1000;
+  const initial = () => ({ activeLimit: 650, positionOpen: true });
+  let engine = initial();
+  let connected = true;
+
+  function render() {
+    // Reconnect always reads a fresh engine snapshot. A saved preference is never a fallback.
+    const snapshot = connected ? { ...engine } : null;
+    byId('active').value = snapshot ? money(snapshot.activeLimit) : 'Unknown';
+    byId('saved').value = money(savedLimit);
+    byId('network').textContent = connected ? 'Disconnect' : 'Reconnect';
+    byId('position').textContent = engine.positionOpen ? 'Simulate close' : 'Simulate open';
+    byId('status').textContent = !snapshot ? 'Offline · Position unknown'
+      : snapshot.positionOpen ? 'Connected · Position open' : 'Connected · No position';
+    const reason = !snapshot ? 'Reconnect to verify the active limit.'
+      : snapshot.activeLimit === savedLimit ? 'The saved limit is active.'
+      : snapshot.positionOpen ? 'Close the position before applying the change.' : '';
+    byId('apply').disabled = Boolean(reason);
+    byId('hint').textContent = reason || 'The current limit stays active until you apply the change.';
+  }
+  byId('network').onclick = () => { connected = !connected; render(); };
+  byId('position').onclick = () => { engine.positionOpen = !engine.positionOpen; render(); };
+  byId('apply').onclick = () => {
+    if (!connected || engine.positionOpen) return;
+    engine.activeLimit = savedLimit;
+    render();
+  };
+  byId('reset').onclick = () => { engine = initial(); connected = true; render(); };
+  render();
+</script>
+</body>
+</html>
