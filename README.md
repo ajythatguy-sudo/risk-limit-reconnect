@@ -1,12 +1,14 @@
 # Which loss limit is active?
 
+[Open the interactive demo](https://ajythatguy-sudo.github.io/risk-limit-reconnect/) · [Read the tests](limits.spec.ts) · [Browser test runs](https://github.com/ajythatguy-sudo/risk-limit-reconnect/actions/workflows/test.yml)
+
 A trader saves a $1,000 daily loss limit while their strategy still enforces $650. The connection drops. When the screen comes back, which number should the trader rely on?
 
 This standalone example tests that question with TypeScript and Playwright. All values are synthetic. The simulator runs entirely in memory, makes no network requests and has no broker connection, client code or account data. It models a UI contract, with no claim about the behavior of any live platform.
 
 ## Try it
 
-Download or clone this repository, then open `index.html` locally in a browser. Click **Disconnect**, **Simulate close**, then **Reconnect**. The active limit should show $650 until you click **Apply saved limit**. Reset or refresh for the original state.
+Open the [live demo](https://ajythatguy-sudo.github.io/risk-limit-reconnect/) or download the repository and open `index.html` locally. Click **Disconnect**, **Simulate close**, then **Reconnect**. The active limit should show $650 until you click **Apply saved limit**. Reset or refresh for the original state.
 
 ## Run the tests
 
